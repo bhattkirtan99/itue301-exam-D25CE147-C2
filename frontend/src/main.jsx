@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './AuthContext';
@@ -7,8 +7,9 @@ import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import BookParcelPage from './pages/BookParcelPage';
 import MyParcelsPage from './pages/MyParcelsPage';
-import AgentPanel from './pages/AgentPanel';
 import './style.css';
+
+const AgentPanel = lazy(() => import('./pages/AgentPanel'));
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -23,7 +24,7 @@ createRoot(document.getElementById('root')).render(
               <Route path="/my-parcels" element={<MyParcelsPage />} />
             </Route>
             <Route element={<ProtectedRoute role="agent" />}>
-              <Route path="/agent" element={<AgentPanel />} />
+              <Route path="/agent" element={<Suspense fallback={<p role="status">Loading agent tools…</p>}><AgentPanel /></Suspense>} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
