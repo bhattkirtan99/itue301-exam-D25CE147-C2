@@ -127,4 +127,13 @@ router.patch('/parcels/:id/status', authGuard, authorize('agent'), async (req, r
   return success(res, 200, updated);
 });
 
+
+router.get('/operations', authGuard, authorize('agent', 'admin'), async (req, res) => {
+  const parcels = await Parcel.find().sort({ createdAt: -1 })
+    .select('trackingId destinationCity weightKg serviceType charge status createdAt')
+    .lean();
+  const hubs = await Hub.find().sort({ name: 1 }).lean();
+  return success(res, 200, { parcels, hubs });
+});
+
 module.exports = router;

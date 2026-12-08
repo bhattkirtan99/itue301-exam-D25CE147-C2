@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
 
@@ -7,8 +7,10 @@ export default function LoginPage() {
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const { login } = useAuth();
+  const { login, token, role } = useAuth();
   const navigate = useNavigate();
+
+  if (token) return <Navigate to={role === 'agent' ? '/agent' : role === 'admin' ? '/admin' : '/my-parcels'} replace />;
 
   async function submit(event) {
     event.preventDefault();
@@ -18,7 +20,7 @@ export default function LoginPage() {
     try {
       if (register) await api('/auth/register', { method: 'POST', body: fields });
       const customer = await login({ email: fields.email, password: fields.password });
-      navigate(customer.role === 'agent' ? '/agent' : '/my-parcels');
+      navigate(customer.role === 'agent' ? '/agent' : customer.role === 'admin' ? '/admin' : '/my-parcels');
     } catch (failure) {
       setError(failure.message);
     } finally {

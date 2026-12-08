@@ -48,3 +48,11 @@ dd { margin: 0; font-weight: 650; }
 .green { background: #d8f4e1; color: #145334; }
 .grey { background: #e9eef2; color: #3a4b5a; }
 .express { background: #fff1c4; color: #664800; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .8rem; margin: 1.5rem 0 2rem; }
+.summary div { padding: 1rem 1.25rem; border-radius: .75rem; background: #123c3a; color: #e8faf4; }
+.summary strong { display: block; font-size: 2rem; line-height: 1.2; color: white; }
+.queue-search { max-width: 28rem; margin: 1rem 0; }
+.hub-title { margin: 2rem 0 1rem; }
+.hub-action { margin-left: .8rem; }
+.parcel-card h3 { margin: 0; }
+:focus-visible { outline: 3px solid #377be0; outline-offset: 2px; }

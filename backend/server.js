@@ -14,6 +14,12 @@ app.use(requestLogger);
 app.use(cors({ exposedHeaders: ['X-Cache'] }));
 app.use(express.json());
 app.use('/api/v1', routes);
+const path = require('node:path');
+const dist = path.resolve(__dirname, '../frontend/dist');
+if (require('node:fs').existsSync(path.join(dist, 'index.html'))) {
+  app.use(express.static(dist));
+  app.get(['/', '/book', '/my-parcels', '/agent', '/admin'], (req, res) => res.sendFile(path.join(dist, 'index.html')));
+}
 app.use(notFound);
 app.use(errorHandler);
 
@@ -21,7 +27,7 @@ async function start() {
   if (!mongoUri || !jwtSecret) throw new Error('Set MONGO_URI and JWT_SECRET in the root .env file');
   await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
   await Promise.all([Customer.init(), Hub.init(), Parcel.init()]);
-  app.listen(port, '0.0.0.0', () => console.log(`SwiftParcel API listening on port ${port}`));
+  app.listen(port, process.env.HOST || '0.0.0.0', () => console.log(`Open http://localhost:${port} to use SwiftParcel`));
 }
 
 start().catch(async error => {

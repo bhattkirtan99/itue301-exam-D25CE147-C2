@@ -9,6 +9,7 @@ export default function NavBar() {
       <div className="nav-links">
         {role === 'customer' && <><Link to="/book">Book a parcel</Link><Link to="/my-parcels">My parcels</Link></>}
         {role === 'agent' && <Link to="/agent">Agent panel</Link>}
+        {role === 'admin' && <Link to="/admin">Admin overview</Link>}
         {token && <><span>{customer.name}</span><button className="secondary" onClick={logout}>Sign out</button></>}
       </div>
     </nav>
