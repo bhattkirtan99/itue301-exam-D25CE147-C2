@@ -27,10 +27,18 @@ async function start() {
   if (!mongoUri || !jwtSecret) throw new Error('Set MONGO_URI and JWT_SECRET in the root .env file');
   await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
   await Promise.all([Customer.init(), Hub.init(), Parcel.init()]);
-  app.listen(port, process.env.HOST || '0.0.0.0', () => console.log(`Open http://localhost:${port} to use SwiftParcel`));
+  return new Promise((resolve, reject) => {
+    const server = app.listen(port, process.env.HOST || '0.0.0.0', () => {
+      console.log(`Open http://localhost:${port} to use SwiftParcel`);
+      resolve(server);
+    });
+    server.once('error', reject);
+  });
 }
 
-start().catch(async error => {
+module.exports = { start };
+
+if (require.main === module) start().catch(async error => {
   console.error('Could not start API:', error.message);
   await mongoose.disconnect();
   process.exitCode = 1;

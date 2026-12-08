@@ -2,7 +2,19 @@
 
 React and Vite frontend, Express REST API, and MongoDB 8 with Mongoose. Use Node.js 22.12 or newer that is supported by Vite (validated with Node 24) and npm.
 
-## Run locally
+## Quick demo on Windows
+Install Node.js 24 LTS. In PowerShell in this repository, run `git pull --ff-only` and then `node demo.cjs`.
+Open the localhost URL printed in the terminal (normally port 3100). Keep the terminal open. It prints your customer, agent and admin email/password pairs on every startup.
+
+The first run installs locked dependencies and builds the app. It uses a local MongoDB if available or downloads a real MongoDB server for this PC. Allow Internet access for the first setup. No Docker commands or manual account promotion are needed for the demo. The launcher keeps its database choice and credentials in the ignored `.swiftparcel` folder, uses a dedicated `swiftparcel_demo` database, and binds the app to loopback. For Compass use the demo database URI printed in the terminal. If the launcher previously selected a local MongoDB service, start that service again before relaunching.
+
+### Demonstrate the workflow
+1. Sign in as the customer. Book two parcels. Set one to 2 kg express and verify ₹135. Cancel the other from My parcels.
+2. Sign out and sign in as the agent. Search for the first tracking ID, then advance it to in-transit, out-for-delivery and delivered. Close one hub and reopen it after checking the customer booking dropdown.
+3. Sign in as admin to see parcel totals, delivery status and open hubs. Admin has read-only access. Sign back in as the customer to see the delivered badge and try the status filter.
+4. Press Ctrl+C when finished. Run `node demo.cjs` from the same folder next time.
+
+## Manual development setup
 
 From the repository root, start MongoDB. With Docker:
 
@@ -72,7 +84,7 @@ A 2 kg express booking costs ₹135. To demonstrate validation, book with `"orig
 **Richardson Maturity Model, Level 2.** The API exposes resource-oriented URLs and uses HTTP methods and status codes to express operations and outcomes.
 Level 3 would require hypermedia links or controls in the response bodies.
 
-## Bundle measurement
+## Original exam build measurement (17dc386)
 
 Measurements from Vite's production output with the same pages in both builds.
 
@@ -81,7 +93,7 @@ Measurements from Vite's production output with the same pages in both builds.
 | Eager agent import (commit `2d97750`) | 267.17 | 84.75 |
 | Lazy agent import | 268.88 | 85.42 |
 
-Vite emitted `AgentPanel-8Xyp_AOD.js` as a separate 0.26 kB chunk (0.21 kB gzip). The main bundle grew by 1.71 kB in this build after adding the dynamic import and its runtime support. Lazy loading defers the agent code, and this small panel provides too little code to offset that overhead.
+Vite emitted `AgentPanel-8Xyp_AOD.js` in the original exam build as a separate 0.26 kB chunk (0.21 kB gzip). The main bundle grew by 1.71 kB in this build after adding the dynamic import and its runtime support. Lazy loading defers the agent code, and this small panel provides too little code to offset that overhead.
 
 ## Cache timing and background processing
 
