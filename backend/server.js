@@ -28,17 +28,18 @@ async function start() {
   await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
   await Promise.all([Customer.init(), Hub.init(), Parcel.init()]);
   return new Promise((resolve, reject) => {
-    const server = app.listen(port, process.env.HOST || '0.0.0.0', () => {
-      console.log(`Open http://localhost:${port} to use SwiftParcel`);
+    const server = app.listen(port, process.env.HOST || '0.0.0.0', error => {
+      if (error) return reject(error);
       resolve(server);
     });
-    server.once('error', reject);
   });
 }
 
 module.exports = { start };
 
-if (require.main === module) start().catch(async error => {
+if (require.main === module) start().then(server => {
+  console.log(`SwiftParcel listening on port ${server.address().port}`);
+}).catch(async error => {
   console.error('Could not start API:', error.message);
   await mongoose.disconnect();
   process.exitCode = 1;

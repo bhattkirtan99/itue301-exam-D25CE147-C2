@@ -70,6 +70,12 @@ module.exports = async function demo() {
       );
     }
     server = await require('./server').start();
+    const url = 'http://127.0.0.1:' + server.address().port;
+    const response = await fetch(url + '/api/v1/hubs', { signal: AbortSignal.timeout(10000) });
+    if (!response.ok || !Array.isArray((await response.json()).data)) {
+      throw new Error('The local hub API failed its startup check.');
+    }
+    console.log('Open ' + url + ' to use SwiftParcel');
     console.log('Demo database:', process.env.MONGO_URI);
     console.table(settings.accounts);
     for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => close().catch(console.error));
